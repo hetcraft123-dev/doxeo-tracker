@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0B0B10">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Doxeo">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'><rect width='180' height='180' rx='36' fill='%230B0B10'/><text x='90' y='120' text-anchor='middle' font-size='100'>ð¢</text></svg>">
+<title>Doxeo Tracker</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#0B0B10;--s1:#131319;--s2:#1B1B24;--b1:#222232;--b2:#2F2F42;
+  --t1:#E6E6F0;--t2:#9898AC;--t3:#5C5C72;
+  --red:#F05050;--green:#3DDBA0;--green-d:#2AB87A;--gold:#E8C547;
+  --radius:12px;
+}
+body{background:var(--bg);color:var(--t1);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;min-height:100vh;min-height:100dvh;overflow-x:hidden}
+.mono{font-family:'SF Mono',SFMono-Regular,Consolas,'Liberation Mono',Menlo,monospace}
+
+/* APP SHELL */
+.app{max-width:600px;margin:0 auto;padding:0 16px 100px}
+
+/* HEADER */
+.hdr{padding:env(safe-area-inset-top,16px) 0 12px;position:sticky;top:0;background:var(--bg);z-index:10;border-bottom:1px solid var(--b1)}
+.hdr-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.logo{font-size:20px;font-weight:800;letter-spacing:-.4px;display:flex;align-items:center;gap:8px}
+.logo .ico{font-size:26px}
+.logo .accent{color:var(--green)}
+.badge{padding:6px 12px;border-radius:10px;border:1px solid;text-align:right}
+.badge small{display:block;font-size:9px;color:var(--t3);letter-spacing:.5px}
+.badge .val{font-weight:700;font-size:16px}
+
+/* TOOLBAR */
+.bar{display:flex;gap:6px;align-items:center;margin:10px 0 8px;flex-wrap:wrap}
+.vbtn{padding:6px 12px;background:0 0;border:1px solid var(--b1);border-radius:8px;color:var(--t3);font-size:13px;cursor:pointer;font-weight:500;transition:.2s}
+.vbtn.on{border-color:var(--green);color:var(--green);background:rgba(61,219,160,.07)}
+.spacer{flex:1}
+.add{padding:8px 16px;border:0;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;color:var(--bg);background:var(--green);letter-spacing:.3px;transition:.15s}
+.add:active{transform:scale(.96)}
+
+/* FILTERS */
+.fbar{display:flex;gap:5px;align-items:center;margin-bottom:14px}
+.fbtn{padding:4px 10px;background:0 0;border:1px solid var(--b1);border-radius:6px;color:var(--t3);font-size:11px;cursor:pointer;transition:.2s}
+.fbtn.on{background:var(--s2);color:#fff;border-color:var(--b2)}
+.fcnt{margin-left:auto;font-size:11px;color:var(--t3)}
+
+/* STATS */
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.st{background:var(--s1);border:1px solid var(--b1);border-left:3px solid;border-radius:var(--radius);padding:12px 14px}
+.st .lb{font-size:10px;color:var(--t3);text-transform:uppercase;letter-spacing:.4px;display:block;margin-bottom:2px}
+.st .vl{font-size:16px;font-weight:700}
+.st.full{grid-column:1/-1}
+
+/* ROI */
+.roi{background:var(--s1);border:1px solid var(--b1);border-radius:var(--radius);padding:12px 14px;display:flex;align-items:center;gap:10px;margin-top:8px}
+.roi-bg{flex:1;height:5px;background:var(--s2);border-radius:3px;overflow:hidden}
+.roi-fill{height:100%;border-radius:3px;transition:width .4s}
+.roi-v{font-size:13px;font-weight:700;min-width:52px;text-align:right}
+
+/* SECTION */
+.sec{background:var(--s1);border:1px solid var(--b1);border-radius:var(--radius);padding:14px;margin-top:10px}
+.sec-t{font-size:11px;font-weight:600;color:var(--t2);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px}
+.mrow{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--b1)}
+.mrow:last-child{border:0}
+.mdt{font-size:11px;color:var(--t3);min-width:44px}
+.marr{font-size:9px;font-weight:700}
+.mcm{flex:1;font-size:13px;color:var(--t2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mam{font-size:13px;font-weight:600;white-space:nowrap}
+
+/* HISTORY RECORDS */
+.rec{background:var(--s1);border:1px solid var(--b1);border-radius:10px;padding:11px 13px;display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:7px}
+.rec-l{display:flex;gap:8px;flex:1;min-width:0}
+.rec-bar{width:3px;min-height:28px;border-radius:2px;flex-shrink:0}
+.rec-m{flex:1;min-width:0}
+.rec-top{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:1px}
+.rec-badge{font-size:9px;font-weight:600;padding:2px 7px;border-radius:4px;text-transform:uppercase;letter-spacing:.3px}
+.rec-d{font-size:10px;color:var(--t3)}
+.rec-c{font-size:12px;color:var(--t2);margin-top:2px;line-height:1.3;word-break:break-word}
+.rec-r{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex-shrink:0}
+.rec-a{font-size:14px;font-weight:700;white-space:nowrap}
+.rec-acts{display:flex;gap:1px}
+.abtn{background:0 0;border:0;font-size:13px;cursor:pointer;padding:3px 5px;border-radius:4px}
+.abtn:active{background:var(--s2)}
+
+/* EMPTY */
+.empty{text-align:center;padding:36px 16px;color:var(--t3)}
+.empty .big{font-size:40px;margin-bottom:8px;display:block}
+
+/* MODAL */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.72);backdrop-filter:blur(4px);display:flex;align-items:flex-end;justify-content:center;z-index:100;padding:0;opacity:0;pointer-events:none;transition:opacity .2s}
+.overlay.open{opacity:1;pointer-events:auto}
+.modal{background:var(--s1);border:1px solid var(--b2);border-radius:20px 20px 0 0;padding:20px 20px env(safe-area-inset-bottom,20px);width:100%;max-width:500px;transform:translateY(100%);transition:transform .3s cubic-bezier(.32,1,.23,1)}
+.overlay.open .modal{transform:translateY(0)}
+.mhd{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.mhd h3{font-size:15px;font-weight:700}
+.xbtn{background:var(--s2);border:0;color:var(--t2);width:28px;height:28px;border-radius:50%;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.fg{margin-bottom:12px}
+.fl{display:block;font-size:10px;font-weight:600;color:var(--t2);margin-bottom:5px;text-transform:uppercase;letter-spacing:.5px}
+.fi{width:100%;padding:10px 12px;background:var(--bg);border:1px solid var(--b1);border-radius:8px;color:var(--t1);font-size:14px;outline:0;transition:border .2s;font-family:inherit}
+.fi:focus{border-color:var(--b2)}
+.fr{display:flex;gap:10px}
+.ttog{display:flex;gap:6px}
+.tbtn{flex:1;padding:9px;background:var(--bg);border:1px solid var(--b1);border-radius:8px;color:var(--t3);font-size:12px;cursor:pointer;font-weight:500;transition:.2s;text-align:center}
+.tbtn.si{background:rgba(240,80,80,.08);color:var(--red);border-color:var(--red)}
+.tbtn.so{background:rgba(61,219,160,.08);color:var(--green);border-color:var(--green)}
+.sbtn{width:100%;padding:12px;border:0;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer;color:var(--bg);background:var(--green);margin-top:4px;transition:.15s;font-family:inherit}
+.sbtn:active{transform:scale(.98)}
+
+/* TOAST */
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--s2);color:var(--t1);padding:10px 20px;border-radius:10px;font-size:13px;font-weight:500;z-index:200;opacity:0;transition:.3s;pointer-events:none;border:1px solid var(--b2)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+@media(min-width:500px){
+  .overlay{align-items:center;padding:16px}
+  .modal{border-radius:16px;max-height:90vh;overflow-y:auto}
+}
+</style>
+</head>
+<body>
+
+<div class="app">
+  <div class="hdr">
+    <div class="hdr-top">
+      <div class="logo"><span class="ico">ð¢</span> <span>Doxeo <span class="accent">Tracker</span></span></div>
+      <div class="badge" id="badge"><small>BALANCE NETO</small><div class="val mono" id="badgeVal">S/ 0.00</div></div>
+    </div>
+  </div>
+
+  <div class="bar">
+    <button class="vbtn on" id="bDash" onclick="setView('dash')">ð Dashboard</button>
+    <button class="vbtn" id="bHist" onclick="setView('hist')">ð Historial</button>
+    <div class="spacer"></div>
+    <button class="add" onclick="openForm()">+ Nuevo</button>
+  </div>
+
+  <div class="fbar">
+    <button class="fbtn on" data-f="all" onclick="setFilter('all',this)">Todo</button>
+    <button class="fbtn" data-f="month" onclick="setFilter('month',this)">Este mes</button>
+    <button class="fbtn" data-f="week" onclick="setFilter('week',this)">Semana</button>
+    <span class="fcnt mono" id="cnt">0 reg.</span>
+  </div>
+
+  <div id="content"></div>
+</div>
+
+<!-- MODAL -->
+<div class="overlay" id="ov" onclick="if(event.target===this)closeForm()">
+  <div class="modal">
+    <div class="mhd">
+      <h3 id="mtitle">Nuevo movimiento</h3>
+      <button class="xbtn" onclick="closeForm()">â</button>
+    </div>
+    <div class="fg">
+      <label class="fl">Tipo</label>
+      <div class="ttog">
+        <button class="tbtn si" id="btIn" onclick="setType('in')">â Publicidad</button>
+        <button class="tbtn" id="btOut" onclick="setType('out')">â Ingreso</button>
+      </div>
+    </div>
+    <div class="fr">
+      <div class="fg" style="flex:1"><label class="fl">Fecha</label><input type="date" class="fi" id="fDate"></div>
+      <div class="fg" style="flex:1"><label class="fl">Monto (S/)</label><input type="number" step="0.01" min="0" placeholder="0.00" class="fi" id="fAmt"></div>
+    </div>
+    <div class="fg"><label class="fl">Comentario</label><input type="text" placeholder="Ej: Facebook Ads - campaÃ±a diciembre..." class="fi" id="fCom" maxlength="200"></div>
+    <button class="sbtn" id="sbtn" onclick="submit()">â Registrar movimiento</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ===== IndexedDB =====
+const DB_NAME = 'DoxeoTracker';
+const DB_VER = 1;
+const STORE = 'movements';
+let db;
+
+function openDB() {
+  return new Promise((res, rej) => {
+    const req = indexedDB.open(DB_NAME, DB_VER);
+    req.onupgradeneeded = e => {
+      const d = e.target.result;
+      if (!d.objectStoreNames.contains(STORE)) {
+        const s = d.createObjectStore(STORE, { keyPath: 'id' });
+        s.createIndex('date', 'date', { unique: false });
+        s.createIndex('type', 'type', { unique: false });
+      }
+    };
+    req.onsuccess = e => { db = e.target.result; res(db); };
+    req.onerror = e => rej(e.target.error);
+  });
+}
+
+function dbAll() {
+  return new Promise((res, rej) => {
+    const tx = db.transaction(STORE, 'readonly');
+    const req = tx.objectStore(STORE).getAll();
+    req.onsuccess = () => res(req.result);
+    req.onerror = e => rej(e.target.error);
+  });
+}
+
+function dbPut(record) {
+  return new Promise((res, rej) => {
+    const tx = db.transaction(STORE, 'readwrite');
+    const req = tx.objectStore(STORE).put(record);
+    req.onsuccess = () => res();
+    req.onerror = e => rej(e.target.error);
+  });
+}
+
+function dbDel(id) {
+  return new Promise((res, rej) => {
+    const tx = db.transaction(STORE, 'readwrite');
+    const req = tx.objectStore(STORE).delete(id);
+    req.onsuccess = () => res();
+    req.onerror = e => rej(e.target.error);
+  });
+}
+
+// ===== STATE =====
+let all = [];
+let view = 'dash';
+let filter = 'all';
+let editId = null;
+let ftype = 'in';
+let delPending = null;
+
+// ===== HELPERS =====
+const $ = id => document.getElementById(id);
+const fmt = n => {
+  const s = Math.abs(n).toLocaleString('es-PE',{minimumFractionDigits:2,maximumFractionDigits:2});
+  return n < 0 ? `-S/ ${s}` : `S/ ${s}`;
+};
+const genId = () => Date.now().toString(36) + Math.random().toString(36).substr(2,6);
+const dShort = d => new Date(d+'T12:00:00').toLocaleDateString('es-PE',{day:'2-digit',month:'short'});
+const dFull = d => new Date(d+'T12:00:00').toLocaleDateString('es-PE',{day:'2-digit',month:'short',year:'numeric'});
+
+function toast(msg) {
+  const t = $('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+// ===== FILTERS =====
+function getFiltered() {
+  const now = new Date();
+  if (filter === 'week') {
+    const wa = new Date(now.getTime() - 7*24*60*60*1000);
+    return all.filter(r => new Date(r.date) >= wa);
+  }
+  if (filter === 'month') {
+    return all.filter(r => {
+      const d = new Date(r.date);
+      return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
+    });
+  }
+  return [...all];
+}
+
+function calc(recs) {
+  const tIn = recs.filter(r => r.type === 'publicidad').reduce((s,r) => s + r.amount, 0);
+  const tOut = recs.filter(r => r.type === 'ingreso').reduce((s,r) => s + r.amount, 0);
+  return { tIn, tOut, bal: tOut - tIn };
+}
+
+// ===== VIEW =====
+function setView(v) {
+  view = v;
+  $('bDash').className = v === 'dash' ? 'vbtn on' : 'vbtn';
+  $('bHist').className = v === 'hist' ? 'vbtn on' : 'vbtn';
+  render();
+}
+
+function setFilter(f, el) {
+  filter = f;
+  document.querySelectorAll('.fbtn').forEach(b => b.classList.remove('on'));
+  if (el) el.classList.add('on');
+  render();
+}
+
+// ===== FORM =====
+function openForm(id) {
+  editId = id || null;
+  if (id) {
+    const r = all.find(x => x.id === id);
+    if (!r) return;
+    $('fDate').value = r.date;
+    $('fAmt').value = r.amount;
+    $('fCom').value = r.comment;
+    setType(r.type === 'publicidad' ? 'in' : 'out');
+    $('mtitle').textContent = 'Editar movimiento';
+    $('sbtn').textContent = 'ð¾ Guardar cambios';
+  } else {
+    $('fDate').value = new Date().toISOString().split('T')[0];
+    $('fAmt').value = '';
+    $('fCom').value = '';
+    setType('in');
+    $('mtitle').textContent = 'Nuevo movimiento';
+    $('sbtn').textContent = 'â Registrar movimiento';
+  }
+  $('ov').classList.add('open');
+  setTimeout(() => $('fAmt').focus(), 350);
+}
+
+function closeForm() {
+  $('ov').classList.remove('open');
+  editId = null;
+}
+
+function setType(t) {
+  ftype = t;
+  $('btIn').className = t === 'in' ? 'tbtn si' : 'tbtn';
+  $('btOut').className = t === 'out' ? 'tbtn so' : 'tbtn';
+}
+
+async function submit() {
+  const amount = parseFloat($('fAmt').value);
+  if (!amount || amount <= 0) { toast('Ingresa un monto vÃ¡lido'); return; }
+  const date = $('fDate').value;
+  if (!date) { toast('Selecciona una fecha'); return; }
+
+  const record = {
+    id: editId || genId(),
+    date,
+    type: ftype === 'in' ? 'publicidad' : 'ingreso',
+    amount,
+    comment: $('fCom').value.trim(),
+    created: editId ? (all.find(r=>r.id===editId)||{}).created || Date.now() : Date.now()
+  };
+
+  await dbPut(record);
+
+  if (editId) {
+    const idx = all.findIndex(r => r.id === editId);
+    if (idx >= 0) all[idx] = record;
+    toast('Movimiento actualizado');
+  } else {
+    all.unshift(record);
+    toast('Movimiento registrado');
+  }
+
+  closeForm();
+  render();
+}
+
+async function delRecord(id) {
+  await dbDel(id);
+  all = all.filter(r => r.id !== id);
+  delPending = null;
+  toast('Eliminado');
+  render();
+}
+
+function confirmDel(id) { delPending = id; render(); }
+function cancelDel() { delPending = null; render(); }
+
+// ===== RENDER =====
+function render() {
+  const filtered = getFiltered();
+  const sorted = filtered.sort((a,b) => new Date(b.date) - new Date(a.date));
+  const s = calc(filtered);
+  const sAll = calc(all);
+
+  // Badge
+  const badge = $('badge');
+  const pos = sAll.bal >= 0;
+  badge.style.background = pos ? 'rgba(61,219,160,.1)' : 'rgba(240,80,80,.1)';
+  badge.style.borderColor = pos ? 'var(--green)' : 'var(--red)';
+  $('badgeVal').textContent = fmt(sAll.bal);
+  $('badgeVal').style.color = pos ? 'var(--green)' : 'var(--red)';
+
+  $('cnt').textContent = `${filtered.length} reg.`;
+
+  let h = '';
+
+  if (view === 'dash') {
+    h += `<div class="stats">
+      <div class="st" style="border-left-color:var(--red)">
+        <span class="lb mono">Publicidad invertida</span>
+        <span class="vl mono" style="color:var(--red)">${fmt(s.tIn)}</span>
+      </div>
+      <div class="st" style="border-left-color:var(--green)">
+        <span class="lb mono">Ingresos obtenidos</span>
+        <span class="vl mono" style="color:var(--green)">${fmt(s.tOut)}</span>
+      </div>
+      <div class="st full" style="border-left-color:${s.bal>=0?'var(--green)':'var(--red)'}; background:${s.bal>=0?'rgba(61,219,160,.03)':'rgba(240,80,80,.03)'}">
+        <span class="lb mono">Balance neto</span>
+        <span class="vl mono" style="color:${s.bal>=0?'var(--green)':'var(--red)'};font-size:19px">${s.bal>=0?'ð':'ð'} ${fmt(s.bal)}</span>
+      </div>
+    </div>`;
+
+    if (s.tIn > 0) {
+      const roi = ((s.tOut/s.tIn - 1)*100).toFixed(1);
+      const rp = s.tOut >= s.tIn;
+      const w = Math.min(Math.max((s.tOut/s.tIn)*50, 2), 100);
+      h += `<div class="roi">
+        <span class="mono" style="font-size:11px;color:var(--t3);font-weight:600">ROI</span>
+        <div class="roi-bg"><div class="roi-fill" style="width:${w}%;background:${rp?'linear-gradient(90deg,var(--green),#47E8D0)':'linear-gradient(90deg,var(--red),#E8A047)'}"></div></div>
+        <span class="roi-v mono" style="color:${rp?'var(--green)':'var(--red)'}">${roi}%</span>
+      </div>`;
+    }
+
+    h += `<div class="sec"><div class="sec-t mono">Ãltimos movimientos</div>`;
+    if (sorted.length === 0) {
+      h += `<p style="color:var(--t3);font-size:13px;text-align:center;padding:14px 0">Sin registros. Toca "+ Nuevo" para comenzar.</p>`;
+    } else {
+      sorted.slice(0,8).forEach(r => {
+        const isIn = r.type === 'publicidad';
+        h += `<div class="mrow">
+          <span class="mdt mono">${dShort(r.date)}</span>
+          <span class="marr" style="color:${isIn?'var(--red)':'var(--green)'}">${isIn?'â²':'â¼'}</span>
+          <span class="mcm">${r.comment||'â'}</span>
+          <span class="mam mono" style="color:${isIn?'var(--red)':'var(--green)'}">${isIn?'-':'+'}${fmt(r.amount)}</span>
+        </div>`;
+      });
+    }
+    h += `</div>`;
+
+    // Monthly breakdown
+    if (all.length > 0) {
+      const months = {};
+      all.forEach(r => {
+        const d = new Date(r.date);
+        const key = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;
+        if (!months[key]) months[key] = { pub: 0, ing: 0 };
+        if (r.type === 'publicidad') months[key].pub += r.amount;
+        else months[key].ing += r.amount;
+      });
+      const keys = Object.keys(months).sort().reverse().slice(0,6);
+      h += `<div class="sec"><div class="sec-t mono">Balance por mes</div>`;
+      keys.forEach(k => {
+        const m = months[k];
+        const bal = m.ing - m.pub;
+        const label = new Date(k+'-15').toLocaleDateString('es-PE',{month:'short',year:'numeric'});
+        h += `<div class="mrow">
+          <span class="mdt mono" style="min-width:60px;text-transform:capitalize">${label}</span>
+          <span class="mcm" style="font-size:11px;color:var(--t3)">Pub: ${fmt(m.pub)} Â· Ing: ${fmt(m.ing)}</span>
+          <span class="mam mono" style="color:${bal>=0?'var(--green)':'var(--red)'}">${fmt(bal)}</span>
+        </div>`;
+      });
+      h += `</div>`;
+    }
+
+  } else {
+    // HISTORY
+    if (sorted.length === 0) {
+      h += `<div class="empty"><span class="big">ð¢</span><p style="color:var(--t2)">Sin registros aÃºn.</p><p>Toca "+ Nuevo" para agregar.</p></div>`;
+    }
+    sorted.forEach(r => {
+      const isIn = r.type === 'publicidad';
+      const col = isIn ? 'var(--red)' : 'var(--green)';
+      const bg = isIn ? 'rgba(240,80,80,.08)' : 'rgba(61,219,160,.08)';
+      let acts = '';
+      if (delPending === r.id) {
+        acts = `<button class="abtn" style="color:var(--red);font-size:11px" onclick="delRecord('${r.id}')">â SÃ­</button><button class="abtn" style="font-size:11px" onclick="cancelDel()">â</button>`;
+      } else {
+        acts = `<button class="abtn" onclick="openForm('${r.id}')">âï¸</button><button class="abtn" onclick="confirmDel('${r.id}')">ðï¸</button>`;
+      }
+      h += `<div class="rec">
+        <div class="rec-l">
+          <div class="rec-bar" style="background:${col}"></div>
+          <div class="rec-m">
+            <div class="rec-top">
+              <span class="rec-badge mono" style="background:${bg};color:${col}">${isIn?'Publicidad':'Ingreso'}</span>
+              <span class="rec-d mono">${dFull(r.date)}</span>
+            </div>
+            ${r.comment?`<div class="rec-c">${r.comment}</div>`:''}
+          </div>
+        </div>
+        <div class="rec-r">
+          <span class="rec-a mono" style="color:${col}">${isIn?'-':'+'}${fmt(r.amount)}</span>
+          <div class="rec-acts">${acts}</div>
+        </div>
+      </div>`;
+    });
+  }
+
+  $('content').innerHTML = h;
+}
+
+// ===== INIT =====
+async function init() {
+  await openDB();
+  all = await dbAll();
+  all.sort((a,b) => new Date(b.date) - new Date(a.date));
+  render();
+
+  // PWA
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./sw.js').catch(()=>{});
+  }
+}
+
+init();
+</script>
+</body>
+</html>
